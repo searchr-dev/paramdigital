@@ -30,7 +30,7 @@ button{font:inherit;font-size:13px;font-weight:600;padding:10px 14px;border-radi
 .stage{padding:28px;overflow:auto;display:flex;justify-content:center;align-items:flex-start}
 
 /* ===== Document ===== */
-.sheet{width:794px;min-height:1123px;background:var(--paper);box-shadow:0 10px 40px rgba(0,0,0,.18);position:relative;padding:0 44px 40px;font-size:12px;color:var(--ink)}
+.sheet{width:794px;height:1123px;overflow:hidden;background:var(--paper);box-shadow:0 10px 40px rgba(0,0,0,.18);position:relative;padding:0 44px 36px;font-size:12px;color:var(--ink)}
 .zig{height:9px;margin:0 -44px 30px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M0 9 L7 0 L14 9 Z' fill='%231a1a1a'/></svg>") repeat-x left top;}
 .mono{font-family:'Space Mono',monospace}
 .lbl{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -43,7 +43,7 @@ button{font:inherit;font-size:13px;font-weight:600;padding:10px 14px;border-radi
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px}
 .val{font-size:15px;font-weight:500;margin-top:4px}
 .val.sm{font-size:13px}
-.sec{margin-top:26px}
+.sec{margin-top:20px}
 .sec-title{margin-bottom:10px}
 table{width:100%;border-collapse:collapse}
 th{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:400;padding:0 0 8px;border-bottom:1px solid var(--line)}
@@ -63,13 +63,13 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
 .notes{list-style:none}
 .notes li{padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5}
 .notes li::before{content:"•";position:absolute;left:3px}
-.totalbox{margin-top:30px;border:1.5px dashed var(--ink);border-radius:26px;padding:26px 20px;text-align:center;break-inside:avoid}
+.totalbox{margin-top:22px;border:1.5px dashed var(--ink);border-radius:26px;padding:26px 20px;text-align:center;break-inside:avoid}
 .totalbox .amt{font-size:38px;font-weight:700;letter-spacing:.01em;margin:16px 0}
 .totalbox .words{font-size:12px}
-.sign{margin-top:70px;display:grid;grid-template-columns:1fr 1fr;gap:40px;break-inside:avoid}
+.sign{margin-top:48px;display:grid;grid-template-columns:1fr 1fr;gap:40px;break-inside:avoid}
 .sign .ln{border-top:1.5px solid var(--ink);padding-top:8px;text-align:center;font-size:11px}
 .sign .ln b{display:block;font-size:11.5px;margin-top:2px}
-.foot{text-align:center;margin-top:34px}
+.foot{text-align:center;margin-top:22px}
 
 @media (max-width:1250px){
   .app{grid-template-columns:1fr}
@@ -82,7 +82,7 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
   .panel{display:none}
   .app{display:block}
   .stage{padding:0;display:block}
-  .sheet{box-shadow:none;width:100%;min-height:auto}
+  .sheet{box-shadow:none;width:100%;height:1122px;overflow:hidden}
 }
 </style>
 </head>
@@ -155,7 +155,10 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
         <div><label>Phone</label><input id="bizPhone" value="+91 74909 94777"></div>
         <div><label>Email</label><input id="bizMail" value="param.work74@gmail.com"></div>
       </div>
-      <label>Signatory (name, role)</label><input id="signer" value="Param Panchal, Proprietor">
+      <div class="row">
+        <div><label>Owner name</label><input id="owner" value="Param Panchal"></div>
+        <div><label>Role</label><input id="role" value="Proprietor"></div>
+      </div>
     </fieldset>
 
     <div class="btns">
@@ -168,11 +171,13 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
   <main class="stage">
     <div class="sheet" id="sheet">
       <div class="zig"></div>
+      <div id="inner">
 
       <div class="head">
         <div>
           <div class="brand" id="o_biz"></div>
           <div class="lbl tag" id="o_tag"></div>
+          <div class="lbl" id="o_owner" style="margin-top:5px;color:#1a1a1a"></div>
         </div>
         <div class="meta">
           <b style="color:#1a1a1a;font-size:13px;letter-spacing:.2em">INVOICE</b><br>
@@ -245,6 +250,7 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
       </div>
 
       <div class="foot lbl" id="o_foot"></div>
+      </div>
     </div>
   </main>
 </div>
@@ -405,9 +411,22 @@ function render(){
 
   $("o_sigc").textContent=cname||"";
   $("o_sigbiz").textContent=$("bizName").value;
-  $("o_sigs").textContent=$("signer").value;
+  $("o_sigs").textContent=[$("owner").value,$("role").value].filter(Boolean).join(", ");
+  $("o_owner").textContent=$("owner").value?"Owner: "+$("owner").value:"";
   $("o_foot").textContent=[$("bizPhone").value,$("bizMail").value].filter(Boolean).join("  ·  ");
+  fit();
 }
+
+// Keep everything on a single A4 page: shrink content only if it is too tall
+function fit(){
+  const inner=$("inner");
+  inner.style.zoom=1;
+  const avail=1123-39-36;
+  const h=inner.offsetHeight;
+  inner.style.zoom = h>avail ? Math.max(avail/h,0.5) : 1;
+}
+window.addEventListener("load",fit);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
 init();
 </script>
 </body>
