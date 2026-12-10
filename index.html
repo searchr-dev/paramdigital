@@ -116,8 +116,9 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
       </div>
       <div class="row">
         <div><label>Start date</label><input id="start" type="date"></div>
-        <div><label>Discount (₹)</label><input id="discount" type="number" min="0" value="0"></div>
+        <div><label>End date</label><input id="end" type="date"></div>
       </div>
+      <label>Discount (₹)</label><input id="discount" type="number" min="0" value="0">
       <label>What’s included (one per line – editable)</label>
       <textarea id="items" rows="9"></textarea>
     </fieldset>
@@ -125,9 +126,8 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
     <fieldset><legend>Invoice details</legend>
       <div class="row">
         <div><label>Invoice date</label><input id="date" type="date"></div>
-        <div><label>Due in (days)</label><input id="valid" type="number" min="1" value="15"></div>
+        <div><label>Invoice no.</label><input id="ref"></div>
       </div>
-      <label>Invoice no.</label><input id="ref">
     </fieldset>
 
     <fieldset><legend>Payment condition</legend>
@@ -135,6 +135,9 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
         <div><label>Advance (%)</label><input id="adv" type="number" min="0" max="100" value="50"></div>
         <div><label>Balance due</label><input id="balDue" value="before final delivery"></div>
       </div>
+      <label style="display:flex;align-items:center;gap:8px;margin:10px 0 4px;cursor:pointer">
+        <input id="showDue" type="checkbox" style="width:auto"> Show advance / balance line on invoice
+      </label>
       <label>Advance status</label>
       <select id="advStatus"><option value="pending">Pending</option><option value="received">Received</option></select>
       <label>Payment mode</label>
@@ -175,7 +178,8 @@ td .pd{color:var(--muted);font-size:11px;margin-top:2px}
           <b style="color:#1a1a1a;font-size:13px;letter-spacing:.2em">INVOICE</b><br>
           NO: <span id="o_ref"></span><br>
           DATE: <span id="o_date"></span><br>
-          DUE DATE: <span id="o_valid"></span>
+          START: <span id="o_start"></span><br>
+          END: <span id="o_end"></span>
         </div>
       </div>
 
@@ -273,7 +277,7 @@ const DEFAULT_NOTES = [
   "Additional shoots or designs can be arranged at extra cost.",
   "Models, props and outside-area travel are charged separately.",
   "We focus on quality content and consistent branding. Views, followers and sales are not guaranteed.",
-  "Please make the payment on or before the due date mentioned above."
+  "Please make the payment as per the payment condition mentioned above."
 ].join("\n");
 
 const $ = id => document.getElementById(id);
@@ -312,10 +316,20 @@ function init(){
     sel.appendChild(o);
   });
   resetAll();
+  $("start").addEventListener("input",()=>{ autoEnd(); });
+  $("months").addEventListener("input",()=>{ endManual=false; autoEnd(); });
+  $("months").addEventListener("change",()=>{ endManual=false; autoEnd(); render(); });
+  $("end").addEventListener("input",()=>{ endManual=true; });
   document.querySelectorAll(".panel input, .panel select, .panel textarea").forEach(el=>{
     el.addEventListener("input", ()=>{ if(el.id!=="pkg") render(); });
   });
   sel.addEventListener("change", ()=>{ loadPkg(); render(); });
+}
+
+let endManual=false;
+function autoEnd(){
+  if(endManual || !$("start").value) return;
+  $("end").value = addMonths($("start").value, +$("months").value||1);
 }
 
 function loadPkg(){
@@ -329,7 +343,8 @@ function resetAll(){
   ["clientName","clientPhone","clientLoc","clientType"].forEach(i=>$(i).value="");
   $("pkg").value="growth"; loadPkg();
   $("months").value="1"; $("discount").value=0;
-  $("date").value=today; $("start").value=today; $("valid").value=15;
+  $("date").value=today; $("start").value=today; endManual=false; autoEnd();
+  $("showDue").checked=false;
   $("ref").value = "INV-"+today.replace(/-/g,"")+"-"+String(Math.floor(Math.random()*900)+100);
   $("adv").value=50; $("advStatus").value="pending"; $("balDue").value="before final delivery"; $("payNote").value="Bank transfer / UPI";
   $("notes").value=DEFAULT_NOTES;
@@ -347,7 +362,8 @@ function render(){
   $("o_tag").textContent=$("bizTag").value;
   $("o_ref").textContent=$("ref").value;
   $("o_date").textContent=fmt($("date").value);
-  $("o_valid").textContent=fmt(addDays($("date").value||iso(new Date()), +$("valid").value||0));
+  $("o_start").textContent=fmt($("start").value);
+  $("o_end").textContent=fmt($("end").value);
 
   const cname=$("clientName").value.trim();
   $("o_client").textContent = (cname||"—") + ($("clientType").value.trim()? " ("+$("clientType").value.trim()+")":"");
@@ -356,8 +372,8 @@ function render(){
 
   $("o_pkg").textContent=p.name;
   $("o_pkgsub").textContent=p.tag;
-  const st=$("start").value;
-  $("o_period").innerHTML = st ? esc(fmt(st))+"<br>to "+esc(fmt(addMonths(st,months))) : "—";
+  const st=$("start").value, en=$("end").value;
+  $("o_period").innerHTML = st ? esc(fmt(st))+"<br>to "+esc(fmt(en)) : "—";
   $("o_rate").textContent=inr(rate);
   $("o_months").textContent=months;
   $("o_sub").textContent=inr(sub);
@@ -376,6 +392,7 @@ function render(){
     ? "Full payment of "+inr(total)+" is "+($("advStatus").value==="received"?"received.":"required in advance to start the work.")
     : advp+"% advance ("+inr(adv)+") "+($("advStatus").value==="received"?"has been received. ":"is required to confirm the booking and start the work. ")+"Balance "+inr(bal)+" is payable "+($("balDue").value||"on completion")+".";
 
+  $("o_due").style.display = $("showDue").checked ? "block" : "none";
   $("o_due").textContent = adv>0
     ? ($("advStatus").value==="received"
         ? "ADVANCE RECEIVED: "+inr(adv)+"  ·  BALANCE DUE: "+inr(bal)
