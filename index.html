@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARAM DIGITAL HUB – Invoice Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f1ede0; --ink:#1a1a1a; --muted:#6b675c; --line:#1a1a1a;
+  --ui-bg:#e9e6dc; --ui-card:#fbfaf6; --ui-border:#d3cfc2; --accent:#1a1a1a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',system-ui,sans-serif;background:var(--ui-bg);color:var(--ink);}
+.app{display:grid;grid-template-columns:380px 1fr;min-height:100vh}
+.panel{background:var(--ui-card);border-right:1px solid var(--ui-border);padding:20px;overflow:auto;height:100vh;position:sticky;top:0}
+.panel h1{font-size:16px;font-weight:700;letter-spacing:.02em}
+.panel .sub{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 16px}
+fieldset{border:1px solid var(--ui-border);border-radius:10px;padding:12px;margin-bottom:12px}
+legend{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:0 6px;color:var(--muted)}
+label{display:block;font-size:11px;font-weight:500;margin:8px 0 3px;color:#3b3a35}
+input,select,textarea{width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--ui-border);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px;line-height:1.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;margin-top:6px;position:sticky;bottom:0;background:var(--ui-card);padding:10px 0}
+button{font:inherit;font-size:13px;font-weight:600;padding:10px 14px;border-radius:8px;border:1px solid var(--ink);cursor:pointer}
+.primary{background:var(--ink);color:#fff;flex:1}
+.ghost{background:transparent;color:var(--ink)}
+.stage{padding:28px;overflow:auto;display:flex;justify-content:center;align-items:flex-start}
+
+/* ===== Document ===== */
+.sheet{width:794px;min-height:1123px;background:var(--paper);box-shadow:0 10px 40px rgba(0,0,0,.18);position:relative;padding:0 44px 40px;font-size:12px;color:var(--ink)}
+.zig{height:9px;margin:0 -44px 30px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M0 9 L7 0 L14 9 Z' fill='%231a1a1a'/></svg>") repeat-x left top;}
+.mono{font-family:'Space Mono',monospace}
+.lbl{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.brand{font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.tag{margin-top:6px}
+.meta{text-align:right;font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--muted);line-height:1.75;text-transform:uppercase}
+.rule{border:0;border-top:2px solid var(--line);margin:22px 0 20px}
+.thin{border:0;border-top:1px solid rgba(26,26,26,.22);margin:18px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px}
+.val{font-size:15px;font-weight:500;margin-top:4px}
+.val.sm{font-size:13px}
+.sec{margin-top:26px}
+.sec-title{margin-bottom:10px}
+table{width:100%;border-collapse:collapse}
+th{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:400;padding:0 0 8px;border-bottom:1px solid var(--line)}
+th.r,td.r{text-align:right}
+td{padding:11px 0;border-bottom:1px solid rgba(26,26,26,.18);vertical-align:top;font-size:13px}
+td .pn{font-weight:600;font-size:14px}
+td .pd{color:var(--muted);font-size:11px;margin-top:2px}
+.inc{columns:2;column-gap:30px;list-style:none}
+.inc li{break-inside:avoid;padding:4px 0 4px 20px;position:relative;font-size:12.5px;line-height:1.4}
+.inc li::before{content:"✓";position:absolute;left:0;font-weight:700}
+.sum{margin-left:auto;width:290px;margin-top:10px}
+.sum div{display:flex;justify-content:space-between;padding:5px 0;font-size:12.5px}
+.sum .tot{border-top:2px solid var(--line);margin-top:4px;padding-top:9px;font-weight:700;font-size:14px}
+.pay{border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pay .big{font-size:17px;font-weight:600;margin-top:4px}
+.payline{margin-top:10px;font-size:12px;line-height:1.55}
+.notes{list-style:none}
+.notes li{padding:3px 0 3px 16px;position:relative;font-size:12px;line-height:1.5}
+.notes li::before{content:"•";position:absolute;left:3px}
+.totalbox{margin-top:30px;border:1.5px dashed var(--ink);border-radius:26px;padding:26px 20px;text-align:center;break-inside:avoid}
+.totalbox .amt{font-size:38px;font-weight:700;letter-spacing:.01em;margin:16px 0}
+.totalbox .words{font-size:12px}
+.sign{margin-top:70px;display:grid;grid-template-columns:1fr 1fr;gap:40px;break-inside:avoid}
+.sign .ln{border-top:1.5px solid var(--ink);padding-top:8px;text-align:center;font-size:11px}
+.sign .ln b{display:block;font-size:11.5px;margin-top:2px}
+.foot{text-align:center;margin-top:34px}
+
+@media (max-width:1250px){
+  .app{grid-template-columns:1fr}
+  .panel{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ui-border)}
+  .stage{padding:12px;justify-content:flex-start}
+}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .panel{display:none}
+  .app{display:block}
+  .stage{padding:0;display:block}
+  .sheet{box-shadow:none;width:100%;min-height:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== ENTRY FORM ===== -->
+  <aside class="panel">
+    <h1>Invoice Generator</h1>
+    <div class="sub">PARAM DIGITAL HUB</div>
+
+    <fieldset><legend>Client</legend>
+      <label>Client / Business name</label><input id="clientName" value="">
+      <div class="row">
+        <div><label>Contact number</label><input id="clientPhone" placeholder="+91 …"></div>
+        <div><label>Location</label><input id="clientLoc" placeholder="Nikol, Ahmedabad"></div>
+      </div>
+      <label>Business type (optional)</label><input id="clientType" placeholder="Cafe, Salon, Furniture…">
+    </fieldset>
+
+    <fieldset><legend>Package & Duration</legend>
+      <label>Package</label>
+      <select id="pkg"></select>
+      <div class="row">
+        <div><label>Rate / month (₹)</label><input id="rate" type="number" min="0"></div>
+        <div><label>Duration (months)</label>
+          <select id="months">
+            <option>1</option><option>2</option><option>3</option><option>6</option><option>12</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>Start date</label><input id="start" type="date"></div>
+        <div><label>Discount (₹)</label><input id="discount" type="number" min="0" value="0"></div>
+      </div>
+      <label>What’s included (one per line – editable)</label>
+      <textarea id="items" rows="9"></textarea>
+    </fieldset>
+
+    <fieldset><legend>Invoice details</legend>
+      <div class="row">
+        <div><label>Invoice date</label><input id="date" type="date"></div>
+        <div><label>Due in (days)</label><input id="valid" type="number" min="1" value="15"></div>
+      </div>
+      <label>Invoice no.</label><input id="ref">
+    </fieldset>
+
+    <fieldset><legend>Payment condition</legend>
+      <div class="row">
+        <div><label>Advance (%)</label><input id="adv" type="number" min="0" max="100" value="50"></div>
+        <div><label>Balance due</label><input id="balDue" value="before final delivery"></div>
+      </div>
+      <label>Advance status</label>
+      <select id="advStatus"><option value="pending">Pending</option><option value="received">Received</option></select>
+      <label>Payment mode</label>
+      <input id="payNote" value="Bank transfer / UPI">
+    </fieldset>
+
+    <fieldset><legend>Important notes (one per line)</legend>
+      <textarea id="notes" rows="8"></textarea>
+    </fieldset>
+
+    <fieldset><legend>Your details</legend>
+      <label>Business name</label><input id="bizName" value="PARAM DIGITAL HUB">
+      <label>Tagline</label><input id="bizTag" value="We Shoot. We Create. We Grow Your Brand.">
+      <div class="row">
+        <div><label>Phone</label><input id="bizPhone" value="+91 74909 94777"></div>
+        <div><label>Email</label><input id="bizMail" value="param.work74@gmail.com"></div>
+      </div>
+      <label>Signatory (name, role)</label><input id="signer" value="Param Panchal, Proprietor">
+    </fieldset>
+
+    <div class="btns">
+      <button class="primary" onclick="window.print()">Print / Save as PDF</button>
+      <button class="ghost" onclick="resetAll()">Reset</button>
+    </div>
+  </aside>
+
+  <!-- ===== PREVIEW ===== -->
+  <main class="stage">
+    <div class="sheet" id="sheet">
+      <div class="zig"></div>
+
+      <div class="head">
+        <div>
+          <div class="brand" id="o_biz"></div>
+          <div class="lbl tag" id="o_tag"></div>
+        </div>
+        <div class="meta">
+          <b style="color:#1a1a1a;font-size:13px;letter-spacing:.2em">INVOICE</b><br>
+          NO: <span id="o_ref"></span><br>
+          DATE: <span id="o_date"></span><br>
+          DUE DATE: <span id="o_valid"></span>
+        </div>
+      </div>
+
+      <hr class="rule">
+
+      <div class="grid2">
+        <div><div class="lbl">Billed to</div><div class="val" id="o_client"></div></div>
+        <div><div class="lbl">Contact</div><div class="val" id="o_phone"></div></div>
+        <div><div class="lbl">Location</div><div class="val" id="o_loc"></div></div>
+        <div><div class="lbl">Service</div><div class="val sm">Social Media Management</div></div>
+      </div>
+
+      <div class="sec">
+        <div class="lbl sec-title">Package &amp; duration</div>
+        <table>
+          <thead><tr><th>Package</th><th>Period</th><th class="r">Rate / month</th><th class="r">Months</th><th class="r">Amount</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="pn" id="o_pkg"></div><div class="pd" id="o_pkgsub"></div></td>
+              <td id="o_period"></td>
+              <td class="r mono" id="o_rate"></td>
+              <td class="r mono" id="o_months"></td>
+              <td class="r mono" id="o_sub"></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="sum">
+          <div id="o_discrow"><span>Discount</span><span class="mono" id="o_disc"></span></div>
+          <div class="tot"><span>Total</span><span class="mono" id="o_tot"></span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="lbl sec-title">What’s included (every month)</div>
+        <ul class="inc" id="o_items"></ul>
+      </div>
+
+      <div class="sec">
+        <div class="lbl sec-title">Payment condition</div>
+        <div class="pay">
+          <div><div class="lbl">Advance (<span id="o_advp"></span>%) · <span id="o_advst"></span></div><div class="big mono" id="o_adv"></div></div>
+          <div><div class="lbl">Balance</div><div class="big mono" id="o_bal"></div></div>
+          <div><div class="lbl">Mode</div><div class="big" style="font-size:13px;font-weight:500" id="o_mode"></div></div>
+        </div>
+        <div class="payline" id="o_payline"></div>
+      </div>
+
+      <div class="sec">
+        <div class="lbl sec-title">Important notes</div>
+        <ul class="notes" id="o_notes"></ul>
+      </div>
+
+      <div class="totalbox">
+        <div style="font-size:12px">Total Amount Payable — All Inclusive</div>
+        <div class="amt" id="o_big"></div>
+        <div class="words" id="o_words"></div>
+        <div class="words mono" id="o_due" style="margin-top:10px;font-size:11px;letter-spacing:.06em"></div>
+      </div>
+
+      <div class="sign">
+        <div class="ln">Client Signature<b id="o_sigc"></b></div>
+        <div class="ln">For <span id="o_sigbiz"></span><b id="o_sigs"></b></div>
+      </div>
+
+      <div class="foot lbl" id="o_foot"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const PACKAGES = {
+  basic:{name:"Basic Plan",price:2499,tag:"Best for small businesses starting on social media.",items:[
+    "4 Promotional Reels","4 Creative Graphic Posts","4 Instagram Stories","1 On-location Shoot Visit",
+    "Video Editing & Content Creation","Captions & Hashtags","Content Posting"]},
+  growth:{name:"Growth Plan",price:3999,tag:"For businesses looking to stay active and attract more customers.",items:[
+    "6 Promotional Reels","6 Creative Graphic Posts","8 Instagram Stories","2 On-location Shoot Visits",
+    "Professional Video Editing","Product & Service Showcase","Captions & Hashtags","Content Scheduling & Posting"]},
+  business:{name:"Business Growth",price:5999,tag:"For businesses wanting consistent and professional branding.",items:[
+    "8 Promotional Reels","8 Creative Graphic Posts","12 Instagram Stories","3 On-location Shoot Visits",
+    "Product Photography & Videography","Festival & Promotional Designs","Captions & Hashtags","Social Media Content Management"]},
+  premium:{name:"Premium Plan",price:8999,tag:"For businesses looking for stronger branding and regular content.",items:[
+    "12 Promotional Reels","12 Creative Graphic Posts","20 Instagram Stories","4 On-location Shoot Visits",
+    "Professional Video Editing","Product & Business Promotion","Festival & Special Campaign Designs",
+    "Content Planning & Scheduling","Social Media Management","Monthly Performance Report"]},
+  elite:{name:"Elite Plan",price:12999,tag:"Our complete content creation and social media management package.",items:[
+    "16 Promotional Reels","12 Creative Graphic Posts","30 Instagram Stories","4 Shoot Visits Every Week",
+    "Professional Video Production","Product & Service Promotion","Festival & Marketing Campaigns",
+    "Creative Branding & Designs","Content Planning & Scheduling","Social Media Management","Monthly Performance Report"]},
+  custom:{name:"Custom Plan",price:0,tag:"Tailored to your business needs.",items:["Custom scope – edit this list"]}
+};
+
+const DEFAULT_NOTES = [
+  "All packages are monthly subscriptions; minimum subscription is 1 month.",
+  "Work begins only after the advance payment is received.",
+  "Additional shoots or designs can be arranged at extra cost.",
+  "Models, props and outside-area travel are charged separately.",
+  "We focus on quality content and consistent branding. Views, followers and sales are not guaranteed.",
+  "Please make the payment on or before the due date mentioned above."
+].join("\n");
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = n => "₹" + Math.round(n).toLocaleString('en-IN');
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt = s => { if(!s) return "—"; const [y,m,d]=s.split("-").map(Number); return pad(d)+" "+MON[m-1]+" "+y; };
+const addDays = (s,n) => { const [y,m,d]=s.split("-").map(Number); const dt=new Date(y,m-1,d+n); return iso(dt); };
+const addMonths = (s,n) => { const [y,m,d]=s.split("-").map(Number); const dt=new Date(y,m-1+n,d-1); return iso(dt); };
+
+function words(n){
+  n = Math.round(n);
+  if(n===0) return "Zero";
+  const a=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  const b=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  const two = x => x<20 ? a[x] : b[Math.floor(x/10)] + (x%10 ? "-"+a[x%10] : "");
+  const three = x => (x>=100 ? a[Math.floor(x/100)]+" Hundred"+(x%100?" ":"") : "") + (x%100 ? two(x%100) : "");
+  let out=[];
+  const cr=Math.floor(n/1e7); n%=1e7;
+  const lk=Math.floor(n/1e5); n%=1e5;
+  const th=Math.floor(n/1e3); n%=1e3;
+  if(cr) out.push(three(cr)+" Crore");
+  if(lk) out.push(two(lk)+" Lakh");
+  if(th) out.push(two(th)+" Thousand");
+  if(n)  out.push(three(n));
+  return out.join(" ");
+}
+
+function init(){
+  const sel=$("pkg");
+  Object.entries(PACKAGES).forEach(([k,p])=>{
+    const o=document.createElement("option");
+    o.value=k; o.textContent = p.name + (p.price?" – ₹"+p.price.toLocaleString('en-IN')+"/mo":"");
+    sel.appendChild(o);
+  });
+  resetAll();
+  document.querySelectorAll(".panel input, .panel select, .panel textarea").forEach(el=>{
+    el.addEventListener("input", ()=>{ if(el.id!=="pkg") render(); });
+  });
+  sel.addEventListener("change", ()=>{ loadPkg(); render(); });
+}
+
+function loadPkg(){
+  const p=PACKAGES[$("pkg").value];
+  $("rate").value = p.price;
+  $("items").value = p.items.join("\n");
+}
+
+function resetAll(){
+  const today=iso(new Date());
+  ["clientName","clientPhone","clientLoc","clientType"].forEach(i=>$(i).value="");
+  $("pkg").value="growth"; loadPkg();
+  $("months").value="1"; $("discount").value=0;
+  $("date").value=today; $("start").value=today; $("valid").value=15;
+  $("ref").value = "INV-"+today.replace(/-/g,"")+"-"+String(Math.floor(Math.random()*900)+100);
+  $("adv").value=50; $("advStatus").value="pending"; $("balDue").value="before final delivery"; $("payNote").value="Bank transfer / UPI";
+  $("notes").value=DEFAULT_NOTES;
+  render();
+}
+
+function render(){
+  const p=PACKAGES[$("pkg").value];
+  const rate=+$("rate").value||0, months=+$("months").value||1, disc=+$("discount").value||0;
+  const sub=rate*months, total=Math.max(sub-disc,0);
+  const advp=Math.min(Math.max(+$("adv").value||0,0),100);
+  const adv=Math.round(total*advp/100), bal=total-adv;
+
+  $("o_biz").textContent=$("bizName").value;
+  $("o_tag").textContent=$("bizTag").value;
+  $("o_ref").textContent=$("ref").value;
+  $("o_date").textContent=fmt($("date").value);
+  $("o_valid").textContent=fmt(addDays($("date").value||iso(new Date()), +$("valid").value||0));
+
+  const cname=$("clientName").value.trim();
+  $("o_client").textContent = (cname||"—") + ($("clientType").value.trim()? " ("+$("clientType").value.trim()+")":"");
+  $("o_phone").textContent=$("clientPhone").value||"—";
+  $("o_loc").textContent=$("clientLoc").value||"—";
+
+  $("o_pkg").textContent=p.name;
+  $("o_pkgsub").textContent=p.tag;
+  const st=$("start").value;
+  $("o_period").innerHTML = st ? esc(fmt(st))+"<br>to "+esc(fmt(addMonths(st,months))) : "—";
+  $("o_rate").textContent=inr(rate);
+  $("o_months").textContent=months;
+  $("o_sub").textContent=inr(sub);
+  $("o_discrow").style.display = disc>0 ? "flex":"none";
+  $("o_disc").textContent="− "+inr(disc);
+  $("o_tot").textContent=inr(total);
+
+  $("o_items").innerHTML = $("items").value.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>"<li>"+esc(s)+"</li>").join("");
+
+  $("o_advp").textContent=advp;
+  $("o_advst").textContent=$("advStatus").value==="received"?"Paid":"Due";
+  $("o_adv").textContent=inr(adv);
+  $("o_bal").textContent=inr(bal);
+  $("o_mode").textContent=$("payNote").value||"—";
+  $("o_payline").textContent = advp>=100
+    ? "Full payment of "+inr(total)+" is "+($("advStatus").value==="received"?"received.":"required in advance to start the work.")
+    : advp+"% advance ("+inr(adv)+") "+($("advStatus").value==="received"?"has been received. ":"is required to confirm the booking and start the work. ")+"Balance "+inr(bal)+" is payable "+($("balDue").value||"on completion")+".";
+
+  $("o_due").textContent = adv>0
+    ? ($("advStatus").value==="received"
+        ? "ADVANCE RECEIVED: "+inr(adv)+"  ·  BALANCE DUE: "+inr(bal)
+        : "ADVANCE DUE NOW: "+inr(adv)+"  ·  BALANCE: "+inr(bal))
+    : "";
+  $("o_notes").innerHTML = $("notes").value.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>"<li>"+esc(s)+"</li>").join("");
+
+  $("o_big").textContent=inr(total)+"/-";
+  $("o_words").textContent="Rupees "+words(total)+" Only";
+
+  $("o_sigc").textContent=cname||"";
+  $("o_sigbiz").textContent=$("bizName").value;
+  $("o_sigs").textContent=$("signer").value;
+  $("o_foot").textContent=[$("bizPhone").value,$("bizMail").value].filter(Boolean).join("  ·  ");
+}
+init();
+</script>
+</body>
+</html>
